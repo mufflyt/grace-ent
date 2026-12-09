@@ -112,49 +112,19 @@ pull_column_or <- function(
 #'
 #' @return A logical vector.
 as_logical_flag <- function(value_vec) {
-  if (base::is.logical(value_vec)) {
-    return(value_vec)
-  }
-
-  if (base::is.numeric(value_vec)) {
-    return(
-      dplyr::case_when(
-        base::is.na(value_vec) ~ NA,
-        value_vec == 1 ~ TRUE,
-        value_vec == 0 ~ FALSE,
-        TRUE ~ NA
-      )
+  # Delegates to mysterycall: NA stays NA, an unrecognised value is an error.
+  mysterycall::mysterycall_as_logical_flag(
+    value_vec,
+    extra_true = base::c("accepted", "active", "valid", "confirmed_valid"),
+    extra_false = base::c(
+      "declined", "inactive", "invalid", "confirmed_invalid",
+      # taking_new_patients answers other than "Yes" (all are "not accepting")
+      "No-changed practices",
+      "No-not specified why",
+      "No-on leave of absence (like parental leave)",
+      "No-practice is full but physician does still see established patients",
+      "No-retired or no longer practicing medicine"
     )
-  }
-
-  clean_value <- stringr::str_to_lower(
-    stringr::str_squish(base::as.character(value_vec))
-  )
-
-  dplyr::case_when(
-    clean_value %in% c(
-      "yes",
-      "y",
-      "true",
-      "t",
-      "1",
-      "accepted",
-      "active",
-      "valid",
-      "confirmed_valid"
-    ) ~ TRUE,
-    clean_value %in% c(
-      "no",
-      "n",
-      "false",
-      "f",
-      "0",
-      "declined",
-      "inactive",
-      "invalid",
-      "confirmed_invalid"
-    ) ~ FALSE,
-    TRUE ~ NA
   )
 }
 
@@ -265,32 +235,10 @@ normalize_rurality <- function(rural_vec) {
 #'
 #' @return Lowercase state names compatible with maps::map_data().
 normalize_state_name <- function(state_vec) {
-  clean_state <- stringr::str_to_upper(
-    stringr::str_squish(base::as.character(state_vec))
-  )
-
-  state_lookup <- tibble::tibble(
-    state_abbr = base::c(datasets::state.abb, "DC"),
-    state_name = base::c(datasets::state.name, "District of Columbia")
-  )
-
-  matched_state <- state_lookup$state_name[
-    base::match(clean_state, state_lookup$state_abbr)
-  ]
-
-  full_name_match <- state_lookup$state_name[
-    base::match(
-      stringr::str_to_title(clean_state),
-      state_lookup$state_name
-    )
-  ]
-
-  normalized_name <- dplyr::coalesce(
-    matched_state,
-    full_name_match
-  )
-
-  stringr::str_to_lower(normalized_name)
+  # Round-trip through the 2-letter code so unmapped values stay NA instead of
+  # falling back to title case.
+  state_abbr <- mufflyaccess::standardize_state_name(state_vec, output = "abbr")
+  stringr::str_to_lower(mufflyaccess::standardize_state_name(state_abbr))
 }
 
 
@@ -319,33 +267,6 @@ derive_census_region <- function(state_name_vec) {
 }
 
 
-#' Format a P value for manuscript text
-#'
-#' @param p_value Numeric P value.
-#'
-#' @return A formatted character string.
-format_p_value <- function(p_value) {
-  if (base::is.na(p_value)) {
-    return("= NA")
-  }
-
-  if (p_value < 0.001) {
-    return("< .001")
-  }
-
-  base::paste0(
-    "= ",
-    base::sub(
-      "^0",
-      "",
-      base::formatC(
-        p_value,
-        format = "f",
-        digits = 3
-      )
-    )
-  )
-}
 
 
 #' Return the most common nonmissing value
@@ -2123,8 +2044,8 @@ create_staleness_curve_figure <- function(
     base::formatC(max_year, format = "f", digits = 1),
     " years since update, confirmation ",
     direction,
-    " as records aged (P ",
-    format_p_value(p_value),
+    " as records aged (",
+    mysterycall::mysterycall_format_p(p_value, name = "P"),
     ")."
   )
 
@@ -2601,8 +2522,8 @@ create_rural_dumbbell_figure <- function(
       base::abs(overall_difference),
       accuracy = 0.1
     ),
-    " overall; overlap-zone interaction P ",
-    format_p_value(interaction_p),
+    " overall; overlap-zone interaction ",
+    mysterycall::mysterycall_format_p(interaction_p, name = "P"),
     "."
   )
 

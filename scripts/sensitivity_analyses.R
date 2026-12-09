@@ -32,7 +32,7 @@ d$wait_days <- num(d$wait_days_business)
 
 # --- shared covariate construction (mirror the primary model) ----------------
 covs <- c("ent_per_100k", "medicaid_fee_index", "svi_overall", "dual_pct")
-zf_impute <- function(x){ v <- num(x); v[is.na(v)] <- median(v, na.rm = TRUE); as.numeric(scale(v)) }
+zf_impute <- mysterycall::mysterycall_impute_standardize   # median impute, then z-score
 zf_raw    <- function(x) as.numeric(scale(num(x)))          # NAs kept -> dropped
 
 d$ent_type <- relevel(factor(d$ent_type), ref = "General")

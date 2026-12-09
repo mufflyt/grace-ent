@@ -80,24 +80,6 @@ ensure_save_dir <- function(save_dir) {
 }
 
 
-#' Format a P value for manuscript-ready text.
-#'
-#' @param p_value Numeric P value.
-#'
-#' @return Formatted character value.
-format_p_value <- function(p_value) {
-  if (base::is.na(p_value)) {
-    return("P = NA")
-  }
-
-  if (p_value < 0.001) {
-    return("P < .001")
-  }
-
-  base::sprintf("P = %.3f", p_value)
-}
-
-
 #' Save one map as PNG and PDF.
 #'
 #' @param plot_obj A ggplot object.
@@ -192,25 +174,16 @@ ent_map_theme <- function() {
 }
 
 
-#' Convert common logical encodings to TRUE or FALSE.
+#' Convert common logical encodings to TRUE, FALSE or NA.
+#'
+#' Delegates to mysterycall_as_logical_flag(): missing stays NA (the old local
+#' helper counted it as FALSE) and an unrecognised value is an error.
 #'
 #' @param x Input vector.
 #'
 #' @return Logical vector.
 as_logical_flag <- function(x) {
-  normalized_x <- stringr::str_to_lower(
-    stringr::str_trim(base::as.character(x))
-  )
-
-  normalized_x %in% base::c(
-    "1",
-    "true",
-    "t",
-    "yes",
-    "y",
-    "present",
-    "in"
-  )
+  mysterycall::mysterycall_as_logical_flag(x, extra_true = base::c("present", "in"))
 }
 
 
@@ -405,7 +378,7 @@ build_access_penalty_sentence <- function(
     scales::comma(base::max(year_values)),
     direction_text,
     base::abs(trend_coef),
-    format_p_value(trend_p)
+    mysterycall::mysterycall_format_p(trend_p, name = "P")
   )
 }
 
