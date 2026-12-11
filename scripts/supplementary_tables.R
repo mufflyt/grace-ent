@@ -55,7 +55,7 @@ d <- d[d$complete == "Complete" & d$ent_type != "" & !is.na(d$ent_type), ]
 d$offered   <- ifelse(d$appointment_offered == "TRUE", 1L, 0L)
 d$wait_days <- num(d$wait_days_business)
 for (v in c("ent_per_100k","medicaid_fee_index","svi_overall","dual_pct"))
-  d[[paste0(v,"_z")]] <- { x<-num(d[[v]]); x[is.na(x)]<-median(x,na.rm=TRUE); as.numeric(scale(x)) }
+  d[[paste0(v,"_z")]] <- mysterycall::mysterycall_impute_standardize(d[[v]])  # median impute, then z-score
 d$ent_type <- relevel(factor(d$ent_type), ref = "General")
 d$rural    <- relevel(factor(d$ruca_category), ref = "Urban")
 ct <- table(d$caller); d$caller_f <- relevel(factor(ifelse(d$caller %in% names(ct)[ct<15],"Other",d$caller)),

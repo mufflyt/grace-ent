@@ -24,9 +24,8 @@ d <- read.csv("data/processed/ent_phase2_enriched.csv", colClasses = "character"
 d <- d[d$complete == "Complete" & d$ent_type != "" & !is.na(d$ent_type), ]
 d$offered   <- ifelse(d$appointment_offered == "TRUE", 1L, 0L)
 d$wait_days <- num(d$wait_days_business)
-zf <- function(x){v<-num(x); v[is.na(v)]<-median(v,na.rm=TRUE); as.numeric(scale(v))}
 for (v in c("ent_per_100k","medicaid_fee_index","svi_overall","dual_pct"))
-  d[[paste0(v,"_z")]] <- zf(d[[v]])
+  d[[paste0(v,"_z")]] <- mysterycall::mysterycall_impute_standardize(d[[v]])  # median impute, then z-score
 d$ent_type <- relevel(factor(d$ent_type), ref = "General")
 d$rural    <- relevel(factor(d$ruca_category), ref = "Urban")
 ct <- table(d$caller); d$caller_f <- ifelse(d$caller %in% names(ct)[ct<15], "Other", d$caller)

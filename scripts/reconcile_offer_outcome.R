@@ -42,6 +42,7 @@ reconciliation <- mysterycall::mysterycall_reconcile_offer_outcome(
   offered_values     = "With sampled physician",
   not_offered_values = "No appointment offered",
   dependent_cols     = c("wait_days_business", "appointment_date"),
+  clear_value        = "",  # blank like the rest of the character CSV, not NA
   action             = "fix",
   id_col             = "record_id"
 )

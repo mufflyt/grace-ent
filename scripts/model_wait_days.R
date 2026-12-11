@@ -44,9 +44,8 @@ d$wait_days <- num(d$wait_days_business)      # observed only where offered == 1
 
 # ---- predictors -------------------------------------------------------------
 # continuous covariates -> z-scores (comparable coefficients), median-imputed
-zf <- function(x){v<-num(x); v[is.na(v)]<-median(v,na.rm=TRUE); as.numeric(scale(v))}
 for (v in c("ent_per_100k","medicaid_fee_index","svi_overall","dual_pct"))
-  d[[paste0(v,"_z")]] <- zf(d[[v]])
+  d[[paste0(v,"_z")]] <- mysterycall::mysterycall_impute_standardize(d[[v]])  # median impute, then z-score
 
 d$ent_type <- relevel(factor(d$ent_type), ref = "General")   # ref = General ENT
 d$rural    <- relevel(factor(d$ruca_category), ref = "Urban")

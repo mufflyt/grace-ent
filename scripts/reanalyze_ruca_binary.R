@@ -18,9 +18,8 @@ d$wait_days <- num(d$wait_days_business)
 # NEW binary rurality: urban = RUCA 1-3, rural = RUCA 4-10 (Suburban + Rural)
 d$rural2 <- factor(ifelse(d$ruca_category == "Urban", "Urban", "Rural"),
                    levels = c("Urban", "Rural"))
-zf <- function(x){v<-num(x); v[is.na(v)]<-median(v,na.rm=TRUE); as.numeric(scale(v))}
 for (v in c("ent_per_100k","medicaid_fee_index","svi_overall","dual_pct"))
-  d[[paste0(v,"_z")]] <- zf(d[[v]])
+  d[[paste0(v,"_z")]] <- mysterycall::mysterycall_impute_standardize(d[[v]])  # median impute, then z-score
 d$ent_type <- relevel(factor(d$ent_type), ref = "General")
 ct <- table(d$caller); d$caller_f <- relevel(factor(ifelse(d$caller %in% names(ct)[ct<15],"Other",d$caller)),
                                               ref = names(sort(ct,decreasing=TRUE))[1])
