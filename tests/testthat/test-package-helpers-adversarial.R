@@ -14,8 +14,8 @@
 
 library(testthat)
 
-skip_if_not(utils::packageVersion("mysterycall") >= "1.7.0", "needs mysterycall >= 1.7.0")
-skip_if_not(utils::packageVersion("mufflyaccess") >= "0.13.0", "needs mufflyaccess >= 0.13.0")
+skip_if_not_installed("mysterycall", minimum_version = "1.7.0")
+skip_if_not_installed("mufflyaccess", minimum_version = "0.13.0")
 
 fixture <- function(name) {
   read.csv(test_path("fixtures", name), colClasses = "character", check.names = FALSE)
